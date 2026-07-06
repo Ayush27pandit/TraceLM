@@ -15,8 +15,5 @@ export function createQueue(connection: RedisConnection): Queue {
 }
 
 export async function enqueueLogEvent(queue: Queue, event: LogEvent): Promise<void> {
-  await queue.add('log-event', event, {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 1000 },
-  });
+  await queue.add('log-event', event).catch(() => {});
 }

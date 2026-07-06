@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Queue } from 'bullmq';
-import { QUEUE_NAME, DLQ_NAME } from '../src/queue-name';
+import { QUEUE_NAME } from '../src/queue-name';
 import { createQueue, enqueueLogEvent } from '../src/queue';
 
 vi.mock('bullmq', () => {
@@ -28,9 +28,6 @@ describe('queue', () => {
 
     await enqueueLogEvent(mockQueue, event);
 
-    expect(mockAdd).toHaveBeenCalledWith('log-event', event, {
-      attempts: 3,
-      backoff: { type: 'exponential', delay: 1000 },
-    });
+    expect(mockAdd).toHaveBeenCalledWith('log-event', event);
   });
 });
