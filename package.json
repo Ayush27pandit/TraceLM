@@ -1,0 +1,14 @@
+{
+  "name": "tracelm",
+  "private": true,
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "pricing:check": "bash scripts/pricing-check.sh",
+    "worker:dlq:inspect": "pnpm --filter @tracelm/worker dlq:inspect"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
