@@ -1,6 +1,6 @@
 import { Worker as BullWorker } from 'bullmq';
 import { Pool } from 'pg';
-import { QUEUE_NAME, DLQ_NAME } from './queue-name.js';
+import { QUEUE_NAME } from './queue-name.js';
 import { createBatchProcessor } from './batch-processor.js';
 
 export async function startWorker(): Promise<{ stop: () => Promise<void> }> {
@@ -38,9 +38,9 @@ export async function startWorker(): Promise<{ stop: () => Promise<void> }> {
     if (isShuttingDown) return;
     isShuttingDown = true;
     console.log('shutting down worker...');
-    await bullWorker.close();
-    await batchProcessor.flush();
-    await pool.end();
+    try { await bullWorker.close(); } catch (e) { console.error('error closing worker', e); }
+    try { await batchProcessor.flush(); } catch (e) { console.error('error flushing buffer', e); }
+    try { await pool.end(); } catch (e) { console.error('error closing pool', e); }
     console.log('worker stopped');
   };
 
