@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model LlmCall {
+  id                 BigInt    @id @default(autoincrement())
+  tag                String
+  provider           String
+  model              String
+  inputTokens        Int       @map("input_tokens")
+  outputTokens       Int       @map("output_tokens")
+  costUsd            Decimal?  @map("cost_usd") @db.Decimal(12, 6)
+  pricingVersion     String?   @map("pricing_version")
+  requestId          String?   @map("request_id")
+  latencyMs          Int       @map("latency_ms")
+  success            Boolean
+  errorType          String?   @map("error_type")
+  extractionWarning  Boolean   @default(false) @map("extraction_warning")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt], name: "idx_llm_calls_created_at")
+  @@index([tag, createdAt], name: "idx_llm_calls_tag_created_at")
+  @@index([model, createdAt], name: "idx_llm_calls_model_created_at")
+  @@index([requestId], name: "idx_llm_calls_request_id")
+  @@map("llm_calls")
+}
+
+model LlmCallsHourly {
+  hourBucket       DateTime  @map("hour_bucket")
+  tag              String
+  model            String
+  callCount        Int       @map("call_count")
+  totalCostUsd     Decimal?  @map("total_cost_usd") @db.Decimal(12, 6)
+  totalInputTokens  BigInt    @map("total_input_tokens")
+  totalOutputTokens BigInt    @map("total_output_tokens")
+  errorCount       Int       @map("error_count")
+  p50LatencyMs     Int?      @map("p50_latency_ms")
+  p95LatencyMs     Int?      @map("p95_latency_ms")
+  p99LatencyMs     Int?      @map("p99_latency_ms")
+
+  @@id([hourBucket, tag, model], name: "pk_llm_calls_hourly")
+  @@index([hourBucket], name: "idx_llm_calls_hourly_bucket")
+  @@map("llm_calls_hourly")
+}
