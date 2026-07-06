@@ -10,7 +10,7 @@ describe('batch-processor', () => {
     vi.useRealTimers();
   });
 
-  it('flushes when buffer reaches maxSize', () => {
+  it('flushes when buffer reaches maxSize', async () => {
     const mockQuery = vi.fn().mockResolvedValue({ rowCount: 2 });
     const pool = { query: mockQuery } as any;
     const processor = createBatchProcessor(pool, { maxSize: 2, flushIntervalMs: 5000 });
@@ -19,10 +19,10 @@ describe('batch-processor', () => {
     processor.add({ id: 'evt_2', tag: 'b' } as any);
 
     expect(mockQuery).toHaveBeenCalledTimes(1);
-    processor.destroy();
+    await processor.destroy();
   });
 
-  it('flushes on interval when buffer has events', () => {
+  it('flushes on interval when buffer has events', async () => {
     const mockQuery = vi.fn().mockResolvedValue({ rowCount: 1 });
     const pool = { query: mockQuery } as any;
     const processor = createBatchProcessor(pool, { maxSize: 50, flushIntervalMs: 500 });
@@ -32,17 +32,17 @@ describe('batch-processor', () => {
 
     vi.advanceTimersByTime(500);
     expect(mockQuery).toHaveBeenCalledTimes(1);
-    processor.destroy();
+    await processor.destroy();
   });
 
-  it('does not flush when buffer is empty', () => {
+  it('does not flush when buffer is empty', async () => {
     const mockQuery = vi.fn();
     const pool = { query: mockQuery } as any;
     const processor = createBatchProcessor(pool, { maxSize: 50, flushIntervalMs: 500 });
 
     vi.advanceTimersByTime(500);
     expect(mockQuery).not.toHaveBeenCalled();
-    processor.destroy();
+    await processor.destroy();
   });
 
   it('flush() resolves after writing all buffered events', async () => {
@@ -59,6 +59,6 @@ describe('batch-processor', () => {
     expect(mockQuery).toHaveBeenCalledTimes(1);
     const callArg = mockQuery.mock.calls[0][0];
     expect(callArg).toContain('INSERT');
-    processor.destroy();
+    await processor.destroy();
   });
 });

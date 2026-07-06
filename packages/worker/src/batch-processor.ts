@@ -62,6 +62,9 @@ export function createBatchProcessor(pool: Pool, options?: BatchProcessorOptions
       } catch (err) {
         console.error('batch insert failed', err);
         throw err;
+      } finally {
+        flushing = false;
+        pendingFlush = null;
       }
     })();
 
@@ -71,7 +74,7 @@ export function createBatchProcessor(pool: Pool, options?: BatchProcessorOptions
   function add(event: LogEvent): void {
     buffer.push(event);
     if (buffer.length >= maxSize) {
-      flush();
+      flush().catch(() => {});
     }
   }
 
